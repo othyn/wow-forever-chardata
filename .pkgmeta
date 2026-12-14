@@ -3,6 +3,7 @@ package-as: wow-forever-chardata
 ignore:
   - media
   - scripts
+  - tests
 
 manual-changelog:
   filename: CHANGELOG.md

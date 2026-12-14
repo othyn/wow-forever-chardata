@@ -16,11 +16,14 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Install luacheck
-        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends lua-check
+      - name: Install luacheck and Lua 5.1
+        run: sudo apt-get update -qq && sudo apt-get install -y --no-install-recommends lua-check lua5.1
 
       - name: Lint Lua
         run: luacheck --no-color *.lua
+
+      - name: Test the mail, auction and addon exports
+        run: lua5.1 tests/exports.lua
 
       - name: Check the .toc file list
         run: |
