@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4.0
+
+- The window opens on a new All tab with every export in one text
+- A Boosts tab exports your buffs, debuffs and weapon poisons, oils and stones
+- A Quests tab exports your quest log with objectives and a count of completed quests
+- A Completed tab lists every completed quest
+- `/cd` opens the window too, unless another addon already uses it
+
 ## 1.3.0
 
 - The window uses the game's own panel style, with tabs

@@ -13,14 +13,20 @@ Exports your WoW Forever character as plain text.
 - **Skills:** weapon, profession and secondary skills
 - **Recipes:** your recipes for each profession
 - **Inventory:** everything in your bags and bank
+- **Boosts:** your buffs, debuffs and temporary weapon enchants
+- **Quests:** your quest log with objectives, and your completed quests
 
 ## Commands
 
-- `/chardata` shows your character, talents, stats, gear and skills
+- `/chardata` shows everything at once (`/cd` works too, unless another addon uses it)
+- `/chardata gear` shows your character, talents, stats, gear and skills
 - `/chardata recipes` shows your known recipes
 - `/chardata inventory` shows your bags and bank
+- `/chardata boosts` shows your buffs, debuffs and weapon enchants
+- `/chardata quests` shows your quest log
+- `/chardata completed` lists your completed quests
 
-Press Ctrl+C (Cmd+C on a Mac) to copy the export. The **Gear**, **Recipes** and **Inventory** tabs switch between exports.
+Press Ctrl+C (Cmd+C on a Mac) to copy the export. The **All**, **Gear**, **Recipes**, **Inventory**, **Boosts**, **Quests** and **Completed** tabs switch between exports. **All** leaves out the completed quest list.
 
 ## Install
 
