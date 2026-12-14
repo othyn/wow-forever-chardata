@@ -12,8 +12,30 @@ local RETRY, MAX_TRIES = 0.5, 10 -- items not yet loaded are read again
 -- Addons can't use CopyToClipboard.
 local COPY_HINT = ("Press %s to copy."):format(ns.Call(IsMacClient) and "Cmd+C" or "Ctrl+C")
 
--- In the order of their tabs.
+-- Every tab's sections but Completed, with one CHARACTER section (gear's).
+local function AllSections()
+    local all, seen = {}, {}
+    for _, get in ipairs({ ns.GearSections, ns.RecipeSections, ns.InventorySections, ns.BoostSections,
+        ns.QuestSections }) do
+        for _, section in ipairs(get()) do
+            if not seen[section[1]] then
+                seen[section[1]] = section[1] == "CHARACTER"
+                all[#all + 1] = section
+            end
+        end
+    end
+    return all
+end
+
+-- In the order of their tabs; the first is the default.
 local MODES = {
+    {
+        key = "all",
+        tab = "All",
+        title = "Full export",
+        hint = "Everything but the completed quest list.",
+        sections = AllSections,
+    },
     {
         key = "gear",
         tab = "Gear",
@@ -34,6 +56,27 @@ local MODES = {
         title = "Inventory export",
         hint = "Bags and last recorded bank snapshot.",
         sections = ns.InventorySections,
+    },
+    {
+        key = "boosts",
+        tab = "Boosts",
+        title = "Boosts export",
+        hint = "Buffs, debuffs and temporary weapon enchants.",
+        sections = ns.BoostSections,
+    },
+    {
+        key = "quests",
+        tab = "Quests",
+        title = "Quest export",
+        hint = "Quest log with objectives.",
+        sections = ns.QuestSections,
+    },
+    {
+        key = "completed",
+        tab = "Completed",
+        title = "Completed quests export",
+        hint = "Every completed quest.",
+        sections = ns.CompletedSections,
     },
 }
 for i, spec in ipairs(MODES) do
@@ -195,12 +238,12 @@ function Window:Refresh(retry)
     self.status:SetText(status)
 end
 
--- mode: "gear", "recipes" or "inventory".
+-- mode: a MODES key; anything else opens the first tab.
 function Window:Open(mode)
     if not self.frame then
         self:Build()
     end
-    self.mode = MODES[mode] and mode or "gear"
+    self.mode = MODES[mode] and mode or MODES[1].key
     local spec = MODES[self.mode]
     self.frame:SetTitle(spec.title)
     self.hint:SetText(spec.hint .. " " .. COPY_HINT)

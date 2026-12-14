@@ -14,4 +14,6 @@ Core.lua
 Gather.lua
 Recipes.lua
 Inventory.lua
+Boosts.lua
+Quests.lua
 Window.lua

@@ -111,15 +111,16 @@ frame:SetScript("OnEvent", function()
 end)
 
 local ALIASES = {
-    [""] = "gear", gear = "gear", recipes = "recipes", recipe = "recipes",
+    [""] = "all", all = "all", gear = "gear", recipes = "recipes", recipe = "recipes",
     inventory = "inventory", inv = "inventory", bags = "inventory", bank = "inventory",
+    boosts = "boosts", buffs = "boosts", quests = "quests", quest = "quests", completed = "completed", done = "completed",
 }
 
 SLASH_FOREVERCHARACTERDATAEXPORTER1 = "/chardata"
 SlashCmdList.FOREVERCHARACTERDATAEXPORTER = function(msg)
     local mode = ALIASES[(msg or ""):lower():match("^%s*(.-)%s*$")]
     if not mode then
-        ns.Print("/chardata - gear, stats, talents and skills. /chardata recipes - known recipes. /chardata inventory - bags and bank.")
+        ns.Print("/chardata - everything. Or one of: gear, recipes, inventory, boosts, quests, completed.")
         return
     end
     local ok, err = pcall(ns.Window.Open, ns.Window, mode)
