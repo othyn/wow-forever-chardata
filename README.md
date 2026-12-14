@@ -24,7 +24,7 @@ Press Ctrl+C (Cmd+C on a Mac) to copy the export. The **Gear**, **Recipes** and 
 
 ## Install
 
-Put the `ForeverCharacterDataExporter` folder in `World of Warcraft/_forever_/Interface/AddOns/` and restart the game.
+Put the `wow-forever-chardata` folder in `World of Warcraft/_forever_/Interface/AddOns/` and restart the game.
 
 ## Notes
 

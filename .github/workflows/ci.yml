@@ -24,7 +24,7 @@ jobs:
 
       - name: Check the .toc file list
         run: |
-          listed=$(grep -v '^#' ForeverCharacterDataExporter.toc | grep -E '\.lua$' | sort)
+          listed=$(grep -v '^#' wow-forever-chardata.toc | grep -E '\.lua$' | sort)
           present=$(ls *.lua | sort)
           if [ "$listed" != "$present" ]; then
             echo "The .toc and the Lua files on disk differ:"

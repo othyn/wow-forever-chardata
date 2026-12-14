@@ -7,8 +7,7 @@
 ## IconTexture: Interface\Icons\INV_Misc_Note_01
 ## Category: Equipment
 ## X-License: MIT
-## X-Curse-Project-ID: 1843090
-## X-Website: https://github.com/liamsmith86/ForeverCharacterDataExporter
+## X-Website: https://github.com/othyn/wow-forever-chardata
 
 Core.lua
 Gather.lua

@@ -27,7 +27,7 @@ jobs:
 
       - name: Check the tag matches the .toc version and changelog
         run: |
-          version=$(sed -n 's/^## Version: *//p' ForeverCharacterDataExporter.toc | tr -d '\r')
+          version=$(sed -n 's/^## Version: *//p' wow-forever-chardata.toc | tr -d '\r')
           if [ "$GITHUB_REF_NAME" != "v$version" ]; then
             echo "Tag $GITHUB_REF_NAME doesn't match ## Version: $version in the .toc"
             exit 1

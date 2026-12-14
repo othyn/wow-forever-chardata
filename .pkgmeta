@@ -1,4 +1,4 @@
-package-as: ForeverCharacterDataExporter
+package-as: wow-forever-chardata
 
 ignore:
   - media
