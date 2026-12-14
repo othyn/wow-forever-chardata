@@ -449,7 +449,7 @@ local function Gear(out)
             end
         end
     end
-    if lowest then
+    if lowest and lowest[1] < 1 then -- nothing to repair: no line
         out[#out + 1] = ("Lowest durability: %d%% (%s)"):format(math.floor(lowest[1] * 100), lowest[2])
     end
     return loading
