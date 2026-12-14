@@ -291,7 +291,8 @@ local QUALITY = { [0] = "Poor", "Common", "Uncommon", "Rare", "Epic", "Legendary
 
 -- Tooltip lines that say nothing about the item's worth.
 local NOISE = { "^soulbound$", "^binds when", "^binds to", "^durability", "^sell price", "^item level", "^unique$",
-    "^<.*>$", "^shift", "^right click", "^account bound", "^you haven't collected" }
+    "^<.*>$", "^shift", "^right click", "^account bound", "^you haven't collected",
+    "^[%d%s<]+%a+ remaining$" } -- an aura's time left, already shown rounded
 
 local function IsNoise(text)
     local lower = text:lower()
