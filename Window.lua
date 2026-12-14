@@ -19,21 +19,21 @@ local MODES = {
         tab = "Gear",
         title = "Character export",
         hint = "Character, talents, stats, gear and skills.",
-        export = ns.Export,
+        sections = ns.GearSections,
     },
     {
         key = "recipes",
         tab = "Recipes",
         title = "Recipe export",
         hint = "Known recipes.",
-        export = ns.ExportRecipes,
+        sections = ns.RecipeSections,
     },
     {
         key = "inventory",
         tab = "Inventory",
         title = "Inventory export",
         hint = "Bags and last recorded bank snapshot.",
-        export = ns.ExportInventory,
+        sections = ns.InventorySections,
     },
 }
 for i, spec in ipairs(MODES) do
@@ -164,7 +164,7 @@ function Window:Refresh(retry)
     if not retry then
         tries = 0
     end
-    local text, loading = MODES[self.mode].export()
+    local text, loading = ns.Compose(MODES[self.mode].sections())
     local changed = text ~= self.text
     if changed then
         self.text = text

@@ -461,7 +461,7 @@ function ns.Compose(sections)
     return table.concat(out, "\n"), loading
 end
 
--- The gear export: the text and how many worn items are still loading.
-function ns.Export()
-    return ns.Compose(SECTIONS)
+-- The gear export's sections.
+function ns.GearSections()
+    return SECTIONS
 end
