@@ -25,8 +25,8 @@ local function Auras(filter)
                 out[#out + 1] = ("- %s%s [%s]"):format(name, stacks and stacks > 1 and (" x" .. stacks) or "",
                     table.concat(facts, ", "))
                 local tooltip = ns.TooltipLines(C_TooltipInfo.GetUnitAura, "player", i, filter)
-                local description = tooltip and #tooltip > 0 and table.concat(tooltip, " | ")
-                    or Text(spellID and Call(C_Spell.GetSpellDescription, spellID))
+                local description = ns.Option("tooltips") and (tooltip and #tooltip > 0 and table.concat(tooltip, " | ")
+                    or Text(spellID and Call(C_Spell.GetSpellDescription, spellID)))
                 if description then
                     out[#out + 1] = "    " .. StripCodes(description)
                 end

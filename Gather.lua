@@ -28,6 +28,57 @@ function ns.Who()
     return ("%s - level %s %s %s%s"):format(name, level, race, class, faction and (" (" .. faction .. ")") or "")
 end
 
+-- /played, kept for the session. The game prints its reply in chat, so the
+-- chat frames stop listening while this addon asks, for up to 10 seconds.
+local played, muted = {}, {}
+
+local function Unmute()
+    for _, chat in ipairs(muted) do
+        chat:RegisterEvent("TIME_PLAYED_MSG")
+    end
+    muted = {}
+end
+
+local playedFrame = CreateFrame("Frame")
+playedFrame:RegisterEvent("TIME_PLAYED_MSG")
+playedFrame:SetScript("OnEvent", function(_, _, total, level)
+    played.total, played.level, played.at = Num(total), Num(level), Num(Call(GetTime))
+    played.forLevel = Num(Call(UnitLevel, "player"))
+    C_Timer.After(0, Unmute) -- after the chat frames have had this event
+end)
+
+local function AskPlayed()
+    for i = 1, NUM_CHAT_WINDOWS or 10 do
+        local chat = _G["ChatFrame" .. i]
+        if chat and chat:IsEventRegistered("TIME_PLAYED_MSG") then
+            chat:UnregisterEvent("TIME_PLAYED_MSG")
+            muted[#muted + 1] = chat
+        end
+    end
+    C_Timer.After(10, Unmute) -- a lost reply must not leave /played silent
+    RequestTimePlayed()
+end
+
+-- Returns 1 while the server's reply is awaited.
+local function Played(out)
+    local now = Num(Call(GetTime))
+    if played.total and played.forLevel == Num(Call(UnitLevel, "player")) and now then
+        local since = now - played.at
+        out[#out + 1] = ("Played: %s total, %s this level"):format(ns.Duration(played.total + since),
+            ns.Duration(played.level + since))
+        return 0
+    end
+    if not ns.Option("played") then
+        return 0 -- shown above only if the player typed /played
+    end
+    if now and (not played.asked or now - played.asked > 10) then
+        played.asked = now
+        Call(AskPlayed)
+    end
+    out[#out + 1] = "Played: (asking the server - press Refresh)"
+    return 1
+end
+
 local function Character(out)
     out[#out + 1] = ns.Who()
 
@@ -46,6 +97,11 @@ local function Character(out)
     if zone then
         out[#out + 1] = "Zone: " .. zone .. (sub and sub ~= zone and (" - " .. sub) or "")
     end
+    local home = Text(Call(GetBindLocation))
+    if home then
+        out[#out + 1] = "Home (hearthstone): " .. home
+    end
+    return Played(out)
 end
 
 ------------------------------------------------------------------------
@@ -307,6 +363,9 @@ end
 -- An item's tooltip lines after its name, or nil if not loaded yet. get is
 -- a C_TooltipInfo getter, called with the rest of the arguments.
 function ns.TooltipLines(get, ...)
+    if not ns.Option("tooltips") then
+        return {}
+    end
     local data = Call(get, ...)
     local lines = type(data) == "table" and Plain(data.lines)
     if type(lines) ~= "table" then
@@ -356,7 +415,7 @@ end
 
 -- Returns the number of worn items whose data has not loaded yet.
 local function Gear(out)
-    local loading = 0
+    local loading, lowest = 0, nil
     for _, worn in ipairs(SLOTS) do
         local slot, slotName = worn[1], worn[2]
         local link = Text(Call(GetInventoryItemLink, "player", slot))
@@ -366,6 +425,14 @@ local function Gear(out)
             end
         else
             local name, facts = ns.DescribeItem(link)
+            local durability, most = Call(GetInventoryItemDurability, slot)
+            durability, most = Num(durability), Num(most)
+            if durability and most and most > 0 then
+                facts[#facts + 1] = ("durability %d/%d"):format(durability, most)
+                if not lowest or durability / most < lowest[1] then
+                    lowest = { durability / most, slotName }
+                end
+            end
             if slot == 0 then
                 local count = Num(Call(GetInventoryItemCount, "player", slot))
                 facts[#facts + 1] = count and (count .. " in bags") or nil
@@ -381,6 +448,9 @@ local function Gear(out)
                 loading = loading + 1
             end
         end
+    end
+    if lowest then
+        out[#out + 1] = ("Lowest durability: %d%% (%s)"):format(math.floor(lowest[1] * 100), lowest[2])
     end
     return loading
 end

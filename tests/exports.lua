@@ -1,4 +1,5 @@
--- Runs Mail.lua, Auctions.lua and Addons.lua against a stubbed WoW API and
+-- Runs the character header, gear durability and the mail, auction,
+-- reputation, spellbook and addon exports against a stubbed WoW API and
 -- checks the export text. Usage: lua tests/exports.lua (from the repo root).
 local repo = arg[1] or "."
 local handlers = {}
@@ -26,10 +27,12 @@ C_AddOns = {
         return "test"
     end,
 }
-C_Timer = { After = function(_, fn) fn() end }
+local later = {}
+C_Timer = { After = function(delay, fn) if delay < 5 then fn() else later[#later + 1] = fn end end }
 SlashCmdList = {}
 DEFAULT_CHAT_FRAME = { AddMessage = function(_, m) print("CHAT", m) end }
-Enum = { PlayerInteractionType = { MailInfo = 17, Auctioneer = 21 }, AuctionStatus = { Active = 0, Sold = 1 }, BagIndex = {} }
+Enum = { PlayerInteractionType = { MailInfo = 17, Auctioneer = 21 }, AuctionStatus = { Active = 0, Sold = 1 }, BagIndex = {},
+    SpellBookSpellBank = { Player = 0 }, SpellBookItemType = { Spell = 1, FutureSpell = 2 } }
 C_Item = {
     GetItemInfo = function(link) if link:find("2589") then return nil end return "Linen Cloth", nil, 1, 5, nil, "Trade Goods" end,
     GetDetailedItemLevelInfo = function() return 5 end,
@@ -65,9 +68,52 @@ C_AuctionHouse = {
         return { itemKey = { itemID = 4306 }, timeLeft = i == 1 and 0 or 3, bidAmount = 100, minBid = 120, bidder = i == 1 and "Player-1-ME" or "Player-1-OTHER" }
     end,
 }
+GetTime = function() return 500 end
+GetBindLocation = function() return "Stormwind City" end
+GetInventoryItemLink = function(_, slot) if slot == 1 then return "|Hitem:4306::|h[Silk Cloth]|h" end end
+GetInventoryItemDurability = function(slot) if slot == 1 then return 30, 40 end end
+local chat = { listening = true }
+function chat:IsEventRegistered() return self.listening end
+function chat:UnregisterEvent() self.listening = false end
+function chat:RegisterEvent() self.listening = true end
+ChatFrame1 = chat
+local asked = 0
+RequestTimePlayed = function()
+    assert(not chat.listening, "chat muted while /played is asked")
+    asked = asked + 1
+end
+FACTION_STANDING_LABEL4, FACTION_STANDING_LABEL5 = "Neutral", "Friendly"
+local FACTIONS = {
+    { name = "Alliance", isHeader = true, isCollapsed = true },
+    { name = "Stormwind", reaction = 5, currentReactionThreshold = 3000, nextReactionThreshold = 9000, currentStanding = 4200 },
+    { name = "Darnassus", reaction = 4, currentReactionThreshold = 0, nextReactionThreshold = 3000, currentStanding = 10, atWarWith = true },
+}
+local function Shown()
+    local rows = {}
+    local hidden = false
+    for _, f in ipairs(FACTIONS) do
+        if f.isHeader then rows[#rows + 1] = f hidden = f.isCollapsed elseif not hidden then rows[#rows + 1] = f end
+    end
+    return rows
+end
+C_Reputation = {
+    GetNumFactions = function() return #Shown() end,
+    GetFactionDataByIndex = function(i) return Shown()[i] end,
+    ExpandFactionHeader = function(i) Shown()[i].isCollapsed = false end,
+    CollapseFactionHeader = function(i) Shown()[i].isCollapsed = true end,
+}
+local SPELLS = {
+    { name = "Claw", subName = "Rank 1", itemType = 1 }, { name = "Claw", subName = "Rank 3", itemType = 1 },
+    { name = "Feline Grace", subName = "Passive", itemType = 1, isPassive = true }, { name = "Pounce", itemType = 2 },
+}
+C_SpellBook = {
+    GetNumSpellBookSkillLines = function() return 1 end,
+    GetSpellBookSkillLineInfo = function() return { name = "Feral Combat", itemIndexOffset = 0, numSpellBookItems = #SPELLS } end,
+    GetSpellBookItemInfo = function(i) return SPELLS[i] end,
+}
 
 local ns = {}
-for _, file in ipairs({ "Core.lua", "Gather.lua", "Mail.lua", "Auctions.lua", "Addons.lua" }) do
+for _, file in ipairs({ "Core.lua", "Gather.lua", "Mail.lua", "Auctions.lua", "Reputation.lua", "Spellbook.lua", "Addons.lua" }) do
     assert(loadfile(repo .. "/" .. file))("test", ns)
 end
 local function Export(sections)
@@ -80,7 +126,12 @@ local function Expect(text, needle)
 end
 
 Expect(Export(ns.MailSections()), "(mailbox not recorded yet")
+Fire("ADDON_LOADED", "test")
+assert(ns.Option("all_mail") == true and ns.Option("all_addons") == false, "defaults")
+ForeverCharacterDataExporterDB.options.all_mail = false
+assert(ns.Option("all_mail") == false, "a saved choice beats the default")
 Fire("PLAYER_LOGIN")
+assert(SLASH_FOREVERCHARACTERDATAEXPORTER2 == "/cd", "/cd registered by default")
 Expect(Export(ns.AuctionSections()), "(auctions not recorded yet")
 Fire("PLAYER_INTERACTION_MANAGER_FRAME_SHOW", 17)
 Fire("PLAYER_INTERACTION_MANAGER_FRAME_HIDE", 17)
@@ -106,4 +157,24 @@ Expect(text, "- Old Thing 1.0 [interface version]") -- no ADDON_ string: the rea
 Expect(text, "- Questie v12.20.0 [by Aero, loaded]")
 Expect(text, "- Yield [Disabled]")
 assert(text:find("Old Thing", 1, true) < text:find("Questie", 1, true), "sorted by title")
+
+local character = { ns.GearSections()[1], ns.GearSections()[4] }
+text, loading = ns.Compose(character)
+Expect(text, "Home (hearthstone): Stormwind City")
+Expect(text, "Played: (asking the server")
+assert(loading == 1 and asked == 1, "played asked once and counted as loading")
+Fire("TIME_PLAYED_MSG", 90000, 3600)
+assert(chat.listening, "chat listens again after the reply")
+text, loading = ns.Compose(character)
+Expect(text, "Played: 1d 1h total, 1h 0m this level")
+Expect(text, "Head: Linen Cloth [Common, item 4306, durability 30/40]")
+Expect(text, "Lowest durability: 75% (Head)")
+assert(asked == 1, "played asked once")
+
+text = Export(ns.ReputationSections())
+Expect(text, "[Alliance]\n- Stormwind [Friendly, 1200/6000]\n- Darnassus [Neutral, 10/3000, at war]")
+assert(FACTIONS[1].isCollapsed, "header collapsed again")
+
+text = Export(ns.SpellSections())
+Expect(text, "Feral Combat: Claw rank 3, Feline Grace (passive) | not learned yet: Pounce")
 print("exports: ok")

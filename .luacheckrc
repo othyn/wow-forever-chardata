@@ -14,14 +14,15 @@ globals = {
 
 -- WoW API the addon reads. Add new ones here as the code starts using them.
 read_globals = {
-    "ATTACHMENTS_MAX_RECEIVE", "C_AddOns", "C_AuctionHouse", "C_ClassTalents", "C_Container", "C_Item", "C_QuestLog", "C_SkillInfo", "C_Spell",
+    "ATTACHMENTS_MAX_RECEIVE", "C_AddOns", "C_AuctionHouse", "C_ClassTalents", "C_Container", "C_Item", "C_QuestLog", "C_Reputation", "C_SkillInfo", "C_Spell", "C_SpellBook",
     "C_Timer", "C_TooltipInfo", "C_TradeSkillUI", "C_Traits", "C_UnitAuras",
     "CollapseQuestHeader", "ExpandQuestHeader", "GetQuestsCompleted", "GetTime", "GetWeaponEnchantInfo",
-    "CreateFrame", "DEFAULT_CHAT_FRAME", "Enum", "GameFontHighlight",
+    "CreateFrame", "CreateSettingsListSectionHeaderInitializer", "Settings", "DEFAULT_CHAT_FRAME", "Enum", "GameFontHighlight",
     "PanelTemplates_SetNumTabs", "PanelTemplates_SetTab", "PlaySound", "SOUNDKIT",
     "UIParent", "UISpecialFrames", "date", "strlenutf8", "tinsert",
     "GetBlockChance", "GetBuildInfo", "GetCritChance", "GetDodgeChance", "GetExpertise",
-    "GetGuildInfo", "GetInboxHeaderInfo", "GetInboxItem", "GetInboxItemLink", "GetInboxNumItems", "GetHitModifier", "GetInventoryItemCount", "GetInventoryItemLink",
+    "CollapseFactionHeader", "ExpandFactionHeader", "GetBindLocation", "GetFactionInfo", "GetInventoryItemDurability",
+    "GetNumFactions", "NUM_CHAT_WINDOWS", "RequestTimePlayed", "GetGuildInfo", "GetInboxHeaderInfo", "GetInboxItem", "GetInboxItemLink", "GetInboxNumItems", "GetHitModifier", "GetInventoryItemCount", "GetInventoryItemLink",
     "GetManaRegen", "GetMeleeHaste", "GetMoney", "GetNormalizedRealmName", "GetParryChance",
     "GetRangedCritChance", "GetRealmName", "GetRealZoneText",
     "GetSpellBonusDamage", "GetSpellBonusHealing", "GetSpellCritChance", "GetSpellHitModifier",

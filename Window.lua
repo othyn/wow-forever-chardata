@@ -12,12 +12,14 @@ local RETRY, MAX_TRIES = 0.5, 10 -- items not yet loaded are read again
 -- Addons can't use CopyToClipboard.
 local COPY_HINT = ("Press %s to copy."):format(ns.Call(IsMacClient) and "Cmd+C" or "Ctrl+C")
 
--- Every tab's sections but Completed, with one CHARACTER section (gear's).
+local MODES
+
+-- The sections of every tab ticked on the options page, with one CHARACTER
+-- section (the first tab's).
 local function AllSections()
     local all, seen = {}, {}
-    for _, get in ipairs({ ns.GearSections, ns.RecipeSections, ns.InventorySections, ns.MailSections,
-        ns.AuctionSections, ns.BoostSections, ns.QuestSections, ns.AddonSections }) do
-        for _, section in ipairs(get()) do
+    for i = 2, #MODES do
+        for _, section in ipairs(ns.Option("all_" .. MODES[i].key) and MODES[i].sections() or {}) do
             if not seen[section[1]] then
                 seen[section[1]] = section[1] == "CHARACTER"
                 all[#all + 1] = section
@@ -28,7 +30,7 @@ local function AllSections()
 end
 
 -- In the order of their tabs; the first is the default.
-local MODES = {
+MODES = {
     {
         key = "all",
         tab = "All",
@@ -86,6 +88,20 @@ local MODES = {
         sections = ns.QuestSections,
     },
     {
+        key = "reputation",
+        tab = "Reputation",
+        title = "Reputation export",
+        hint = "Standing with every faction in the reputation panel.",
+        sections = ns.ReputationSections,
+    },
+    {
+        key = "spells",
+        tab = "Spells",
+        title = "Spellbook export",
+        hint = "Every spell at its highest rank, by spellbook tab.",
+        sections = ns.SpellSections,
+    },
+    {
         key = "addons",
         tab = "Addons",
         title = "Addon export",
@@ -104,6 +120,7 @@ for i, spec in ipairs(MODES) do
     spec.id = i
     MODES[spec.key] = spec
 end
+ns.MODES = MODES
 
 local function Button(parent, text, onClick)
     local button = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
@@ -116,7 +133,7 @@ end
 function Window:Build()
     local frame = CreateFrame("Frame", NAME, UIParent, "ButtonFrameTemplate")
     frame:Hide()
-    frame:SetSize(840, 560) -- wide enough for the row of 10 tabs
+    frame:SetSize(1000, 560) -- wide enough for the row of 12 tabs
     frame:SetPoint("CENTER")
     frame:SetFrameStrata("DIALOG")
     frame:SetToplevel(true)
@@ -245,7 +262,11 @@ function Window:Refresh(retry)
         self.box:HighlightText()
     end
 
-    local status = ("%d lines, %d characters."):format(select(2, text:gsub("\n", "")) + 1, ns.Call(strlenutf8, text) or #text)
+    local characters = ns.Call(strlenutf8, text) or #text
+    -- ponytail: tokens guessed at 3.5 characters each, as the game has no
+    -- tokenizer; measure a real export against a tokenizer if it matters
+    local status = ("%d lines, %d words, %d characters, about %d tokens."):format(select(2, text:gsub("\n", "")) + 1,
+        select(2, text:gsub("%S+", "")), characters, math.ceil(characters / 3.5))
     if loading > 0 then
         status = status .. (" %s still loading..."):format(ns.Count(loading, "item"))
         if not retryPending and tries < MAX_TRIES then
@@ -266,6 +287,7 @@ function Window:Open(mode)
     end
     self.mode = MODES[mode] and mode or MODES[1].key
     local spec = MODES[self.mode]
+    ForeverCharacterDataExporterDB.lastTab = self.mode
     self.frame:SetTitle(spec.title)
     self.hint:SetText(spec.hint .. " " .. COPY_HINT)
     PanelTemplates_SetTab(self.frame, spec.id)

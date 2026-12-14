@@ -108,6 +108,26 @@ function ns.Saved(field)
     return db[field]
 end
 
+-- Preferences, set on the game's Options > AddOns page (Options.lua) and
+-- saved in ForeverCharacterDataExporterDB.options. all_<tab>: the tab is
+-- part of the All tab.
+ns.DEFAULTS = {
+    all_gear = true, all_recipes = true, all_inventory = true, all_mail = true, all_auctions = true,
+    all_boosts = true, all_quests = true, all_reputation = true, all_spells = true,
+    all_addons = false, all_completed = false,
+    tooltips = true, played = true, rememberTab = false, slashCD = true,
+}
+
+-- A preference's value, or its default if never set.
+function ns.Option(key)
+    local options = ns.Saved("options")
+    local value = options and options[key]
+    if value == nil then
+        return ns.DEFAULTS[key]
+    end
+    return value
+end
+
 function ns.Print(text)
     DEFAULT_CHAT_FRAME:AddMessage("|cff66ccffCharacter Data Exporter|r: " .. tostring(text))
 end
@@ -133,13 +153,21 @@ local function SlashTaken(command)
 end
 
 local frame = CreateFrame("Frame")
+frame:RegisterEvent("ADDON_LOADED")
 frame:RegisterEvent("PLAYER_LOGIN")
-frame:SetScript("OnEvent", function()
-    if type(ForeverCharacterDataExporterDB) ~= "table" then
-        ForeverCharacterDataExporterDB = {}
+frame:SetScript("OnEvent", function(_, event, name)
+    if event == "ADDON_LOADED" then
+        if name == ADDON then
+            -- saved data has loaded: the options page can read it
+            if type(ForeverCharacterDataExporterDB) ~= "table" then
+                ForeverCharacterDataExporterDB = {}
+            end
+            ns.Call(ns.RegisterOptions)
+        end
+        return
     end
     -- at login every addon has loaded, so a clash can be seen
-    if not SlashTaken("/cd") then
+    if ns.Option("slashCD") and not SlashTaken("/cd") then
         SLASH_FOREVERCHARACTERDATAEXPORTER2 = "/cd"
     end
 end)
@@ -148,14 +176,24 @@ local ALIASES = {
     [""] = "all", all = "all", gear = "gear", recipes = "recipes", recipe = "recipes",
     inventory = "inventory", inv = "inventory", bags = "inventory", bank = "inventory",
     mail = "mail", auctions = "auctions", auction = "auctions", ah = "auctions",
-    boosts = "boosts", buffs = "boosts", quests = "quests", quest = "quests", completed = "completed", done = "completed", addons = "addons",
+    boosts = "boosts", buffs = "boosts", quests = "quests", quest = "quests", completed = "completed", done = "completed",
+    reputation = "reputation", rep = "reputation", spells = "spells", spellbook = "spells", addons = "addons",
+    options = "options", config = "options", settings = "options",
 }
 
 SLASH_FOREVERCHARACTERDATAEXPORTER1 = "/chardata"
 SlashCmdList.FOREVERCHARACTERDATAEXPORTER = function(msg)
-    local mode = ALIASES[(msg or ""):lower():match("^%s*(.-)%s*$")]
+    local word = (msg or ""):lower():match("^%s*(.-)%s*$")
+    local mode = ALIASES[word]
+    if mode == "options" then
+        ns.Call(ns.OpenOptions)
+        return
+    end
+    if word == "" and ns.Option("rememberTab") then
+        mode = ForeverCharacterDataExporterDB.lastTab or mode
+    end
     if not mode then
-        ns.Print("/chardata" .. (SLASH_FOREVERCHARACTERDATAEXPORTER2 and " (or /cd)" or "") .. " - everything. Or one of: gear, recipes, inventory, mail, auctions, boosts, quests, completed, addons.")
+        ns.Print("/chardata" .. (SLASH_FOREVERCHARACTERDATAEXPORTER2 and " (or /cd)" or "") .. " - everything. Or one of: gear, recipes, inventory, mail, auctions, boosts, quests, reputation, spells, completed, addons, options.")
         return
     end
     local ok, err = pcall(ns.Window.Open, ns.Window, mode)

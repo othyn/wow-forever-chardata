@@ -22,7 +22,7 @@ jobs:
       - name: Lint Lua
         run: luacheck --no-color *.lua
 
-      - name: Test the mail, auction and addon exports
+      - name: Test the exports against a stubbed game API
         run: lua5.1 tests/exports.lua
 
       - name: Check the .toc file list
