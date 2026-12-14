@@ -6,6 +6,9 @@
 - A Boosts tab exports your buffs, debuffs and weapon poisons, oils and stones
 - A Quests tab exports your quest log with objectives and a count of completed quests
 - A Completed tab lists every completed quest
+- A Mail tab exports your last recorded mailbox visit: senders, subjects, money, cash on delivery, time left and attachments
+- An Auctions tab exports your auctions and bids, recorded when the auction house loads them
+- An Addons tab lists your installed addons with versions, authors and whether each loaded
 - `/cd` opens the window too, unless another addon already uses it
 
 ## 1.3.0
