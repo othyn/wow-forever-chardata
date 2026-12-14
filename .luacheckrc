@@ -8,6 +8,7 @@ ignore = {
 globals = {
     "ForeverCharacterDataExporterDB",
     "SLASH_FOREVERCHARACTERDATAEXPORTER1",
+    "SLASH_FOREVERCHARACTERDATAEXPORTER2",
     "SlashCmdList",
 }
 
