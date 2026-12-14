@@ -8,8 +8,8 @@ Exports your WoW Forever character as plain text.
 
 ## What it exports
 
-- **Character:** name, level, race, class, talents and character sheet stats
-- **Gear:** equipped items with stats and enchants
+- **Character:** name, level, race, class, time played, hearthstone location, talents and character sheet stats
+- **Gear:** equipped items with stats, enchants and durability
 - **Skills:** weapon, profession and secondary skills
 - **Recipes:** your recipes for each profession
 - **Inventory:** everything in your bags and bank
@@ -18,6 +18,8 @@ Exports your WoW Forever character as plain text.
 - **Addons:** installed addons, their versions and whether each loaded
 - **Boosts:** your buffs, debuffs and temporary weapon enchants
 - **Quests:** your quest log with objectives, and your completed quests
+- **Reputation:** your standing with each faction
+- **Spells:** your spellbook at each spell's highest rank, and the spells not learned yet
 
 ## Commands
 
@@ -29,10 +31,23 @@ Exports your WoW Forever character as plain text.
 - `/chardata auctions` shows your auctions and bids
 - `/chardata boosts` shows your buffs, debuffs and weapon enchants
 - `/chardata quests` shows your quest log
+- `/chardata reputation` shows your standing with each faction
+- `/chardata spells` shows your spellbook
 - `/chardata completed` lists your completed quests
 - `/chardata addons` lists your installed addons
+- `/chardata options` opens the addon's options page
 
-Press Ctrl+C (Cmd+C on a Mac) to copy the export. The **All**, **Gear**, **Recipes**, **Inventory**, **Mail**, **Auctions**, **Boosts**, **Quests**, **Completed** and **Addons** tabs switch between exports. **All** leaves out the completed quest list.
+Press Ctrl+C (Cmd+C on a Mac) to copy the export. The **All**, **Gear**, **Recipes**, **Inventory**, **Mail**, **Auctions**, **Boosts**, **Quests**, **Reputation**, **Spells**, **Addons** and **Completed** tabs switch between exports. By default **All** leaves out the addon list and the completed quest list. The status line under the text counts lines, words and characters, and estimates tokens at 3.5 characters each.
+
+## Options
+
+The game's Options > AddOns > Character Data Exporter page sets:
+
+- which tabs the **All** tab includes
+- whether item and buff descriptions are exported
+- whether the addon asks for time played
+- whether `/chardata` reopens the last tab used
+- whether `/cd` opens the window
 
 ## Install
 
@@ -42,7 +57,7 @@ From a clone of this repo, `scripts/addon.sh install` links the clone into the A
 
 ## Notes
 
-Mail and auctions can only be read at a mailbox or the auction house, so each visit is recorded. Auctions and bids are recorded when you open the auction house's Auctions or Bids tab.
+Mail and auctions can only be read at a mailbox or the auction house, so each visit is recorded. Auctions and bids are recorded when you open the auction house's Auctions or Bids tab. Time played is asked from the server once per session, and the game's chat reply is hidden.
 
 The last export is also saved to `WTF/Account/<account>/SavedVariables/ForeverCharacterDataExporter.lua` when you log out or `/reload`.
 

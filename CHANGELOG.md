@@ -8,8 +8,14 @@
 - A Completed tab lists every completed quest
 - A Mail tab exports your last recorded mailbox visit: senders, subjects, money, cash on delivery, time left and attachments
 - An Auctions tab exports your auctions and bids, recorded when the auction house loads them
+- A Reputation tab exports your standing with each faction
+- A Spells tab exports your spellbook at each spell's highest rank, and the spells not learned yet
+- The character header shows time played and your hearthstone location
+- Each equipped item shows its durability, with the lowest named under the gear
 - An Addons tab lists your installed addons with versions, authors and whether each loaded
 - `/cd` opens the window too, unless another addon already uses it
+- An options page under Options > AddOns picks the All tab's contents, descriptions, time played, the last tab and `/cd`
+- The status line counts words and estimates tokens
 
 ## 1.3.0
 
