@@ -70,6 +70,20 @@ function ns.Fmt(value)
     return (("%.2f"):format(value):gsub("0+$", ""):gsub("%.$", ""))
 end
 
+-- 75 -> "1m 15s", 4000 -> "1h 6m", 200000 -> "2d 7h"
+function ns.Duration(seconds)
+    seconds = math.max(0, math.floor(seconds))
+    local floor = math.floor
+    if seconds >= 86400 then
+        return ("%dd %dh"):format(floor(seconds / 86400), floor(seconds % 86400 / 3600))
+    elseif seconds >= 3600 then
+        return ("%dh %dm"):format(floor(seconds / 3600), floor(seconds % 3600 / 60))
+    elseif seconds >= 60 then
+        return ("%dm %ds"):format(floor(seconds / 60), seconds % 60)
+    end
+    return seconds .. "s"
+end
+
 -- 1, "item" -> "1 item"; 2, "item" -> "2 items"
 function ns.Count(n, noun)
     return ("%d %s%s"):format(n, noun, n == 1 and "" or "s")
@@ -133,14 +147,15 @@ end)
 local ALIASES = {
     [""] = "all", all = "all", gear = "gear", recipes = "recipes", recipe = "recipes",
     inventory = "inventory", inv = "inventory", bags = "inventory", bank = "inventory",
-    boosts = "boosts", buffs = "boosts", quests = "quests", quest = "quests", completed = "completed", done = "completed",
+    mail = "mail", auctions = "auctions", auction = "auctions", ah = "auctions",
+    boosts = "boosts", buffs = "boosts", quests = "quests", quest = "quests", completed = "completed", done = "completed", addons = "addons",
 }
 
 SLASH_FOREVERCHARACTERDATAEXPORTER1 = "/chardata"
 SlashCmdList.FOREVERCHARACTERDATAEXPORTER = function(msg)
     local mode = ALIASES[(msg or ""):lower():match("^%s*(.-)%s*$")]
     if not mode then
-        ns.Print("/chardata" .. (SLASH_FOREVERCHARACTERDATAEXPORTER2 and " (or /cd)" or "") .. " - everything. Or one of: gear, recipes, inventory, boosts, quests, completed.")
+        ns.Print("/chardata" .. (SLASH_FOREVERCHARACTERDATAEXPORTER2 and " (or /cd)" or "") .. " - everything. Or one of: gear, recipes, inventory, mail, auctions, boosts, quests, completed, addons.")
         return
     end
     local ok, err = pcall(ns.Window.Open, ns.Window, mode)

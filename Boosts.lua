@@ -3,18 +3,7 @@ local _, ns = ...
 -- What is boosting (or hurting) the character right now: buffs, debuffs and
 -- temporary weapon enchants such as poisons, oils and sharpening stones.
 
-local Call, Num, Text, StripCodes = ns.Call, ns.Num, ns.Text, ns.StripCodes
-
--- 75 -> "1m 15s", 4000 -> "1h 6m"
-local function Duration(seconds)
-    seconds = math.max(0, math.floor(seconds))
-    if seconds >= 3600 then
-        return ("%dh %dm"):format(seconds / 3600, seconds % 3600 / 60)
-    elseif seconds >= 60 then
-        return ("%dm %ds"):format(seconds / 60, seconds % 60)
-    end
-    return seconds .. "s"
-end
+local Call, Num, Text, StripCodes, Duration = ns.Call, ns.Num, ns.Text, ns.StripCodes, ns.Duration
 
 -- filter: "HELPFUL" or "HARMFUL".
 local function Auras(filter)

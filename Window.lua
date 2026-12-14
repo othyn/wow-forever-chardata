@@ -15,8 +15,8 @@ local COPY_HINT = ("Press %s to copy."):format(ns.Call(IsMacClient) and "Cmd+C" 
 -- Every tab's sections but Completed, with one CHARACTER section (gear's).
 local function AllSections()
     local all, seen = {}, {}
-    for _, get in ipairs({ ns.GearSections, ns.RecipeSections, ns.InventorySections, ns.BoostSections,
-        ns.QuestSections }) do
+    for _, get in ipairs({ ns.GearSections, ns.RecipeSections, ns.InventorySections, ns.MailSections,
+        ns.AuctionSections, ns.BoostSections, ns.QuestSections, ns.AddonSections }) do
         for _, section in ipairs(get()) do
             if not seen[section[1]] then
                 seen[section[1]] = section[1] == "CHARACTER"
@@ -58,6 +58,20 @@ local MODES = {
         sections = ns.InventorySections,
     },
     {
+        key = "mail",
+        tab = "Mail",
+        title = "Mail export",
+        hint = "Last recorded mailbox visit.",
+        sections = ns.MailSections,
+    },
+    {
+        key = "auctions",
+        tab = "Auctions",
+        title = "Auction export",
+        hint = "Your auctions and bids, as last loaded at the auction house.",
+        sections = ns.AuctionSections,
+    },
+    {
         key = "boosts",
         tab = "Boosts",
         title = "Boosts export",
@@ -70,6 +84,13 @@ local MODES = {
         title = "Quest export",
         hint = "Quest log with objectives.",
         sections = ns.QuestSections,
+    },
+    {
+        key = "addons",
+        tab = "Addons",
+        title = "Addon export",
+        hint = "Installed addons, their versions and whether each loaded.",
+        sections = ns.AddonSections,
     },
     {
         key = "completed",
@@ -95,7 +116,7 @@ end
 function Window:Build()
     local frame = CreateFrame("Frame", NAME, UIParent, "ButtonFrameTemplate")
     frame:Hide()
-    frame:SetSize(720, 560)
+    frame:SetSize(840, 560) -- wide enough for the row of 10 tabs
     frame:SetPoint("CENTER")
     frame:SetFrameStrata("DIALOG")
     frame:SetToplevel(true)
