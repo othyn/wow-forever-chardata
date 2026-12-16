@@ -17,6 +17,7 @@ Exports your WoW Forever character as plain text.
 - **Auctions:** your auctions and bids from your last auction house visit
 - **Addons:** installed addons, their versions and whether each loaded
 - **Boosts:** your buffs, debuffs and temporary weapon enchants
+- **Group:** your party or raid members with role, guild and zone, and the gear of those in inspect range
 - **Quests:** your quest log with objectives, and your completed quests
 - **Reputation:** your standing with each faction
 - **Spells:** your spellbook at each spell's highest rank, and the spells not learned yet
@@ -30,6 +31,7 @@ Exports your WoW Forever character as plain text.
 - `/chardata mail` shows your last recorded mailbox visit
 - `/chardata auctions` shows your auctions and bids
 - `/chardata boosts` shows your buffs, debuffs and weapon enchants
+- `/chardata group` shows your party or raid and their gear
 - `/chardata quests` shows your quest log
 - `/chardata reputation` shows your standing with each faction
 - `/chardata spells` shows your spellbook
@@ -37,7 +39,7 @@ Exports your WoW Forever character as plain text.
 - `/chardata addons` lists your installed addons
 - `/chardata options` opens the addon's options page
 
-Press Ctrl+C (Cmd+C on a Mac) to copy the export. The **All**, **Gear**, **Recipes**, **Inventory**, **Mail**, **Auctions**, **Boosts**, **Quests**, **Reputation**, **Spells**, **Addons** and **Completed** tabs switch between exports. By default **All** leaves out the addon list and the completed quest list. The status line under the text counts lines, words and characters, and estimates tokens at 3.5 characters each.
+Press Ctrl+C (Cmd+C on a Mac) to copy the export. The **All**, **Gear**, **Recipes**, **Inventory**, **Mail**, **Auctions**, **Boosts**, **Group**, **Quests**, **Reputation**, **Spells**, **Addons** and **Completed** tabs switch between exports. By default **All** leaves out the addon list and the completed quest list. The status line under the text counts lines, words and characters, and estimates tokens at 3.5 characters each.
 
 ## Options
 
@@ -58,6 +60,8 @@ From a clone of this repo, `scripts/addon.sh install` links the clone into the A
 ## Notes
 
 Mail and auctions can only be read at a mailbox or the auction house, so each visit is recorded. Auctions and bids are recorded when you open the auction house's Auctions or Bids tab. Time played is asked from the server once per session, and the game's chat reply is hidden.
+
+Other members' gear can only be read by inspecting them, so the **Group** and **All** tabs inspect everyone in range, one member every 2 seconds, and the text updates when done. Members out of range or offline are marked as not inspected; press Refresh to try again. Inspecting stops while you are in combat or have the game's inspect window open.
 
 The last export is also saved to `WTF/Account/<account>/SavedVariables/ForeverCharacterDataExporter.lua` when you log out or `/reload`.
 

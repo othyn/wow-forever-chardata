@@ -4,6 +4,7 @@
 
 - The window opens on a new All tab with every export in one text
 - A Boosts tab exports your buffs, debuffs and weapon poisons, oils and stones
+- A Group tab exports your party or raid: level, class, role, guild, zone and the gear of members in inspect range
 - A Quests tab exports your quest log with objectives and a count of completed quests
 - A Completed tab lists every completed quest
 - A Mail tab exports your last recorded mailbox visit: senders, subjects, money, cash on delivery, time left and attachments
