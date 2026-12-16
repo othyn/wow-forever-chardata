@@ -1,4 +1,4 @@
--- Runs the character header, gear durability and the mail, auction,
+-- Runs the character header, gear durability and the mail, auction, group,
 -- reputation, spellbook and addon exports against a stubbed WoW API and
 -- checks the export text. Usage: lua tests/exports.lua (from the repo root).
 local repo = arg[1] or "."
@@ -113,7 +113,7 @@ C_SpellBook = {
 }
 
 local ns = {}
-for _, file in ipairs({ "Core.lua", "Gather.lua", "Mail.lua", "Auctions.lua", "Reputation.lua", "Spellbook.lua", "Addons.lua" }) do
+for _, file in ipairs({ "Core.lua", "Gather.lua", "Mail.lua", "Auctions.lua", "Group.lua", "Reputation.lua", "Spellbook.lua", "Addons.lua" }) do
     assert(loadfile(repo .. "/" .. file))("test", ns)
 end
 local function Export(sections)
@@ -177,4 +177,95 @@ assert(FACTIONS[1].isCollapsed, "header collapsed again")
 
 text = Export(ns.SpellSections())
 Expect(text, "Feral Combat: Claw rank 3, Feline Grace (passive) | not learned yet: Pounce")
+
+-- Group: solo, then a party of 4 (one offline, one out of range), then a raid
+IsInGroup = function() return false end
+IsInRaid = function() return false end
+text = Export(ns.GroupSections())
+Expect(text, "== GROUP ==\n(not in a group)")
+Expect(text, "== GROUP GEAR ==\n(none)")
+
+local MEMBERS = {
+    player = { "Wobbo", "Shy", role = "HEALER" },
+    party1 = { "Anna", "Stone", role = "DAMAGER", guild = "Foo", near = true },
+    party2 = { "Borin", "Pike", role = "TANK", offline = true },
+    party3 = { "Cass", role = "NONE", dead = true },
+}
+IsInGroup = function() return true end
+GetNumGroupMembers = function() return 4 end
+UnitName = function(u) return MEMBERS[u][1], MEMBERS[u][2] end
+UnitGUID = function(u) return "Player-" .. MEMBERS[u][1] end
+UnitIsUnit = function(a, b) return MEMBERS[a] == MEMBERS[b] end
+UnitIsGroupLeader = function(u) return MEMBERS[u][1] == "Wobbo" end
+UnitGroupRolesAssigned = function(u) return MEMBERS[u].role end
+UnitIsConnected = function(u) return not MEMBERS[u].offline end
+UnitIsDeadOrGhost = function(u) return MEMBERS[u].dead end
+UnitIsVisible = function(u) return MEMBERS[u].near end
+CanInspect = UnitIsVisible
+GetGuildInfo = function(u) return MEMBERS[u].guild end
+C_Map = {
+    GetBestMapForUnit = function(u) return not MEMBERS[u].offline and 47 or nil end,
+    GetMapInfo = function() return { name = "Duskwood" } end,
+}
+C_PartyInfo = { GetLootMethod = function() return 4 end }
+Enum.LootMethod = { Freeforall = 0, Needbeforegreed = 4 }
+LOOT_NEED_BEFORE_GREED = "Need Before Greed"
+C_PaperDollInfo = { GetInspectItemLevel = function() return 28.6 end }
+GetInventoryItemLink = function(u, slot) if u ~= "player" and slot == 1 then return "|Hitem:4306::|h[Silk Cloth]|h" end end
+local clock, steps, requests, refreshes, shown, combat = 500, {}, {}, 0, true, false
+GetTime = function() return clock end
+InCombatLockdown = function() return combat end
+C_Timer.After = function(_, fn) steps[#steps + 1] = fn end
+NotifyInspect = function(u) requests[#requests + 1] = u end
+ns.Window = { frame = { IsShown = function() return shown end }, Refresh = function() refreshes = refreshes + 1 end }
+local function RunSteps()
+    while #steps > 0 do
+        clock = clock + 2
+        table.remove(steps, 1)()
+    end
+end
+
+text = Export(ns.GroupSections())
+Expect(text, "Party of 4, loot: Need Before Greed")
+Expect(text, "- Wobbo - level 30 Night Elf Druid (Alliance) [leader, healer, you, in Duskwood]")
+Expect(text, "- Anna Stone - level 30 Night Elf Druid (Alliance) [damage, guild Foo, in Duskwood]")
+Expect(text, "- Borin Pike - level 30 Night Elf Druid (Alliance) [tank, offline]")
+Expect(text, "- Cass - level 30 Night Elf Druid (Alliance) [dead, in Duskwood]")
+Expect(text, "[Anna Stone]\n(inspecting")
+Expect(text, "[Borin Pike]\n(not inspected")
+Fire("INSPECT_READY", "Player-Cass") -- another addon's inspect: ignored
+Fire("INSPECT_READY", "Player-Anna")
+RunSteps()
+assert(refreshes == 1, "one refresh when the sweep ends")
+text = Export(ns.GroupSections())
+Expect(text, "[Anna Stone] average item level 28, inspected ")
+Expect(text, "- Head: Linen Cloth [Common, item 4306]")
+Expect(text, "[Cass]\n(not inspected")
+assert(#requests == 1 and requests[1] == "party1" and #steps == 0, "only the member in range, only once")
+
+MEMBERS.party1.near = false -- walked away: the record stays
+clock = clock + 200
+Expect(Export(ns.GroupSections()), "[Anna Stone] average item level 28")
+MEMBERS.party1.near = true
+combat = true
+Export(ns.GroupSections())
+assert(#requests == 1, "no inspecting in combat")
+combat = false
+MEMBERS.party3.near = true
+Export(ns.GroupSections())
+assert(#requests == 2, "inspected again once the record is old")
+shown = false
+RunSteps()
+assert(#requests == 2, "closing the window stops the sweep")
+
+IsInRaid = function() return true end
+GetNumGroupMembers = function() return 2 end
+MEMBERS.raid1, MEMBERS.raid2 = MEMBERS.party1, MEMBERS.player
+GetRaidRosterInfo = function(i) return "x", 0, i + 2 end
+UnitIsGroupAssistant = function(u) return u == "raid1" end
+text = Export(ns.GroupSections())
+Expect(text, "Raid of 2")
+Expect(text, "(Alliance) [group 3, assistant, damage,")
+Expect(text, "- Wobbo - level 30 Night Elf Druid (Alliance) [group 4, leader, healer, you,")
+assert(not text:find("[Wobbo", 1, true), "own gear is left to the Gear tab")
 print("exports: ok")

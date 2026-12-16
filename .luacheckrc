@@ -15,7 +15,10 @@ globals = {
 -- WoW API the addon reads. Add new ones here as the code starts using them.
 read_globals = {
     "ATTACHMENTS_MAX_RECEIVE", "C_AddOns", "C_AuctionHouse", "C_ClassTalents", "C_Container", "C_Item", "C_QuestLog", "C_Reputation", "C_SkillInfo", "C_Spell", "C_SpellBook",
-    "C_Timer", "C_TooltipInfo", "C_TradeSkillUI", "C_Traits", "C_UnitAuras",
+    "C_Map", "C_PaperDollInfo", "C_PartyInfo", "C_Timer", "C_TooltipInfo", "C_TradeSkillUI", "C_Traits", "C_UnitAuras",
+    "CanInspect", "ClearInspectPlayer", "GetNumGroupMembers", "GetRaidRosterInfo", "InCombatLockdown", "InspectFrame",
+    "IsInGroup", "IsInRaid", "NotifyInspect", "PlayerSpellsFrame", "UnitGroupRolesAssigned", "UnitIsConnected",
+    "UnitIsDeadOrGhost", "UnitIsGroupAssistant", "UnitIsGroupLeader", "UnitIsUnit", "UnitIsVisible",
     "CollapseQuestHeader", "ExpandQuestHeader", "GetQuestsCompleted", "GetTime", "GetWeaponEnchantInfo",
     "CreateFrame", "CreateSettingsListSectionHeaderInitializer", "Settings", "DEFAULT_CHAT_FRAME", "Enum", "GameFontHighlight",
     "PanelTemplates_SetNumTabs", "PanelTemplates_SetTab", "PlaySound", "SOUNDKIT",

@@ -81,6 +81,13 @@ MODES = {
         sections = ns.BoostSections,
     },
     {
+        key = "group",
+        tab = "Group",
+        title = "Group export",
+        hint = "Your party or raid, and the gear of members in inspect range.",
+        sections = ns.GroupSections,
+    },
+    {
         key = "quests",
         tab = "Quests",
         title = "Quest export",
@@ -133,7 +140,7 @@ end
 function Window:Build()
     local frame = CreateFrame("Frame", NAME, UIParent, "ButtonFrameTemplate")
     frame:Hide()
-    frame:SetSize(1000, 560) -- wide enough for the row of 12 tabs
+    frame:SetSize(1070, 560) -- wide enough for the row of 13 tabs
     frame:SetPoint("CENTER")
     frame:SetFrameStrata("DIALOG")
     frame:SetToplevel(true)

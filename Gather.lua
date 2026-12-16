@@ -18,13 +18,22 @@ function ns.Money(copper)
     return ("%dg %ds %dc"):format(math.floor(copper / 10000), math.floor(copper / 100) % 100, copper % 100)
 end
 
--- "Name - level 60 Night Elf Rogue (Alliance)"
-function ns.Who()
-    local name = Text(Call(UnitName, "player")) or "?"
-    local level = Num(Call(UnitLevel, "player")) or "?"
-    local race = Text(Call(UnitRace, "player")) or ""
-    local class = Text(Call(UnitClass, "player")) or "?"
-    local faction = Text(Call(UnitFactionGroup, "player"))
+-- "Name Surname"; Forever's UnitName returns the two separately.
+function ns.FullName(name, surname)
+    surname = Text(surname)
+    return (Text(name) or "?") .. (surname and (" " .. surname) or "")
+end
+
+-- "Name - level 60 Night Elf Rogue (Alliance)" for the player, or for a
+-- unit, whose surname is shown too.
+function ns.Who(unit)
+    local name, surname = Call(UnitName, unit or "player")
+    name = ns.FullName(name, unit and surname)
+    unit = unit or "player"
+    local level = Num(Call(UnitLevel, unit)) or "?"
+    local race = Text(Call(UnitRace, unit)) or ""
+    local class = Text(Call(UnitClass, unit)) or "?"
+    local faction = Text(Call(UnitFactionGroup, unit))
     return ("%s - level %s %s %s%s"):format(name, level, race, class, faction and (" (" .. faction .. ")") or "")
 end
 
@@ -342,6 +351,7 @@ local SLOTS = {
     { 6, "Waist" }, { 7, "Legs" }, { 8, "Feet" }, { 11, "Finger 1" }, { 12, "Finger 2" }, { 13, "Trinket 1" },
     { 14, "Trinket 2" }, { 16, "Main hand" }, { 17, "Off hand" }, { 18, "Ranged / relic" }, { 0, "Ammo" },
 }
+ns.SLOTS = SLOTS
 
 local QUALITY = { [0] = "Poor", "Common", "Uncommon", "Rare", "Epic", "Legendary", "Artifact", "Heirloom" }
 
