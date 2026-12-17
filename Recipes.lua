@@ -168,12 +168,12 @@ local function Known(out)
     end
 end
 
--- The recipe export: the text, and 0 things still loading.
-function ns.ExportRecipes()
-    return ns.Compose({
+-- The recipe export's sections.
+function ns.RecipeSections()
+    return {
         { "CHARACTER", function(out)
             out[#out + 1] = ns.Who()
         end },
         { "KNOWN RECIPES", Known },
-    })
+    }
 end

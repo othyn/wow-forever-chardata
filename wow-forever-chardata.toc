@@ -1,0 +1,26 @@
+## Interface: 16001
+## Title: |cff66ccffForever|r Character Data Exporter
+## Notes: /chardata or /cd - export your character, gear, recipes, inventory, mail, auctions, auction house searches, buffs, group, quests, reputation, spells and addons as text.
+## Author: Liam
+## Version: 1.4.0
+## SavedVariables: ForeverCharacterDataExporterDB
+## IconTexture: Interface\Icons\INV_Misc_Note_01
+## Category: Equipment
+## X-License: MIT
+## X-Website: https://github.com/othyn/wow-forever-chardata
+
+Core.lua
+Gather.lua
+Recipes.lua
+Inventory.lua
+Mail.lua
+Auctions.lua
+Market.lua
+Boosts.lua
+Group.lua
+Quests.lua
+Reputation.lua
+Spellbook.lua
+Addons.lua
+Window.lua
+Options.lua

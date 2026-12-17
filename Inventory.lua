@@ -202,8 +202,8 @@ local function Recorded(get, what)
     end
 end
 
--- The inventory export: the text, and how many items are still loading.
-function ns.ExportInventory()
+-- The inventory export's sections.
+function ns.InventorySections()
     RecordBank() -- an open bank is read fresh
     local sections = {
         { "CHARACTER", function(out)
@@ -225,5 +225,5 @@ function ns.ExportInventory()
             return db.warband
         end, "the warband bank") }
     end
-    return ns.Compose(sections)
+    return sections
 end
