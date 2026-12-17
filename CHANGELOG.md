@@ -9,6 +9,8 @@
 - A Completed tab lists every completed quest
 - A Mail tab exports your last recorded mailbox visit: senders, subjects, money, cash on delivery, time left and attachments
 - An Auctions tab exports your auctions and bids, recorded when the auction house loads them
+- A Market tab exports the auction house search on screen with its filters, prices, quantities and item stats, plus your character and gear. `/cd` opens it by itself while a search is showing
+- The Market tab includes Pawn scores and upgrade percentages when the Pawn addon is installed
 - A Reputation tab exports your standing with each faction
 - A Spells tab exports your spellbook at each spell's highest rank, and the spells not learned yet
 - The character header shows time played and your hearthstone location
