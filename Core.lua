@@ -114,7 +114,7 @@ end
 ns.DEFAULTS = {
     all_gear = true, all_recipes = true, all_inventory = true, all_mail = true, all_auctions = true,
     all_boosts = true, all_group = true, all_quests = true, all_reputation = true, all_spells = true,
-    all_addons = false, all_completed = false,
+    all_market = false, all_addons = false, all_completed = false,
     tooltips = true, played = true, rememberTab = false, slashCD = true,
 }
 
@@ -176,6 +176,7 @@ local ALIASES = {
     [""] = "all", all = "all", gear = "gear", recipes = "recipes", recipe = "recipes",
     inventory = "inventory", inv = "inventory", bags = "inventory", bank = "inventory",
     mail = "mail", auctions = "auctions", auction = "auctions", ah = "auctions",
+    market = "market", search = "market", shop = "market",
     boosts = "boosts", buffs = "boosts", group = "group", party = "group", raid = "group",
     quests = "quests", quest = "quests", completed = "completed", done = "completed",
     reputation = "reputation", rep = "reputation", spells = "spells", spellbook = "spells", addons = "addons",
@@ -190,11 +191,13 @@ SlashCmdList.FOREVERCHARACTERDATAEXPORTER = function(msg)
         ns.Call(ns.OpenOptions)
         return
     end
-    if word == "" and ns.Option("rememberTab") then
+    if word == "" and ns.Call(ns.MarketOpen) then
+        mode = "market"
+    elseif word == "" and ns.Option("rememberTab") then
         mode = ForeverCharacterDataExporterDB.lastTab or mode
     end
     if not mode then
-        ns.Print("/chardata" .. (SLASH_FOREVERCHARACTERDATAEXPORTER2 and " (or /cd)" or "") .. " - everything. Or one of: gear, recipes, inventory, mail, auctions, boosts, group, quests, reputation, spells, completed, addons, options.")
+        ns.Print("/chardata" .. (SLASH_FOREVERCHARACTERDATAEXPORTER2 and " (or /cd)" or "") .. " - everything, or the auction house search on screen. Or one of: gear, recipes, inventory, mail, auctions, market, boosts, group, quests, reputation, spells, completed, addons, options.")
         return
     end
     local ok, err = pcall(ns.Window.Open, ns.Window, mode)

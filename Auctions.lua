@@ -13,6 +13,7 @@ local SOLD = Enum.AuctionStatus and Enum.AuctionStatus.Sold or 1
 
 -- Enum.AuctionHouseTimeLeftBand: Short, Medium, Long, VeryLong.
 local BANDS = { [0] = "under 30m left", "30m to 2h left", "2h to 12h left", "over 12h left" }
+ns.TIME_LEFT = BANDS
 
 local function Store()
     local all = ns.Saved("auctions")

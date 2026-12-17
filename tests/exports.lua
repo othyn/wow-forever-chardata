@@ -1,5 +1,5 @@
--- Runs the character header, gear durability and the mail, auction, group,
--- reputation, spellbook and addon exports against a stubbed WoW API and
+-- Runs the character header, gear durability and the mail, auction, market,
+-- group, reputation, spellbook and addon exports against a stubbed WoW API and
 -- checks the export text. Usage: lua tests/exports.lua (from the repo root).
 local repo = arg[1] or "."
 local handlers = {}
@@ -58,6 +58,8 @@ end
 GetInboxItemLink = function(i, j) if i == 2 and j <= 2 then return ({ "|Hitem:2589::|h[Linen Cloth]|h", "|Hitem:4306::|h[Silk Cloth]|h" })[j] end end
 GetInboxItem = function(_, j) return "x", 1, nil, j == 1 and 20 or 1 end
 C_AuctionHouse = {
+    SendBrowseQuery = function() end,
+    SearchForFavorites = function() end,
     GetNumOwnedAuctions = function() return 2 end,
     GetOwnedAuctionInfo = function(i)
         if i == 1 then return { itemKey = { itemID = 4306 }, status = 0, quantity = 5, timeLeftSeconds = 7300, buyoutAmount = 25000 } end
@@ -68,6 +70,10 @@ C_AuctionHouse = {
         return { itemKey = { itemID = 4306 }, timeLeft = i == 1 and 0 or 3, bidAmount = 100, minBid = 120, bidder = i == 1 and "Player-1-ME" or "Player-1-OTHER" }
     end,
 }
+hooksecurefunc = function(t, name, fn)
+    local original = t[name]
+    t[name] = function(...) original(...) fn(...) end
+end
 GetTime = function() return 500 end
 GetBindLocation = function() return "Stormwind City" end
 GetInventoryItemLink = function(_, slot) if slot == 1 then return "|Hitem:4306::|h[Silk Cloth]|h" end end
@@ -113,7 +119,7 @@ C_SpellBook = {
 }
 
 local ns = {}
-for _, file in ipairs({ "Core.lua", "Gather.lua", "Mail.lua", "Auctions.lua", "Group.lua", "Reputation.lua", "Spellbook.lua", "Addons.lua" }) do
+for _, file in ipairs({ "Core.lua", "Gather.lua", "Mail.lua", "Auctions.lua", "Market.lua", "Group.lua", "Reputation.lua", "Spellbook.lua", "Addons.lua" }) do
     assert(loadfile(repo .. "/" .. file))("test", ns)
 end
 local function Export(sections)
@@ -151,6 +157,106 @@ Expect(text, "- Linen Cloth x5 [Common, 1h 1m left, buyout 2g 50s 0c]")
 Expect(text, "sold, money in the mail, bid 0g 9s 0c]")
 Expect(text, "[Common, under 30m left, winning, your bid 0g 1s 0c, next bid 0g 1s 20c]")
 Expect(text, "[Common, over 12h left, outbid,")
+
+-- Market: closed, a search, then one item and one commodity opened
+local opened
+local function Frame(shown, fields)
+    fields = fields or {}
+    function fields.IsVisible() return shown end
+    return fields
+end
+SlashCmdList.FOREVERCHARACTERDATAEXPORTER("bad word") -- prints the help
+ns.Window = { Open = function(_, mode) opened = mode end }
+local function Slash(msg) SlashCmdList.FOREVERCHARACTERDATAEXPORTER(msg) return opened end
+assert(Slash("") == "all", "no auction house yet: /cd opens All")
+Expect(Export(ns.MarketSections()), "(no search on screen")
+local TIGER = { itemID = 7436, itemLevel = 35, itemSuffix = 5 }
+local CLOTH = { itemID = 4306, itemLevel = 0, itemSuffix = 0 }
+local results = {}
+C_AuctionHouse.GetBrowseResults = function() return results end
+C_AuctionHouse.HasFullBrowseResults = function() return false end
+C_AuctionHouse.GetItemKeyInfo = function(key)
+    return ({ [7436] = { itemName = "Twilight Cape of the Tiger", quality = 2, isEquipment = true },
+        [4306] = { itemName = "Silk Cloth", quality = 1 } })[key.itemID]
+end
+C_AuctionHouse.GetItemKeySampleLink = function(key) return key == TIGER and "|Hitem:7436::|h[Cape]|h" or nil end
+C_AuctionHouse.GetItemKeyRequiredLevel = function(key) return key == TIGER and 30 or 0 end
+C_TooltipInfo.GetItemKey = function(_, _, suffix)
+    return { lines = { { leftText = "Name" }, { leftText = suffix == 5 and "Back" or "Crafting Reagent" },
+        { leftText = "Items in this group may vary in stats and appearance. Check the auction's tooltip before buying." } } }
+end
+C_TooltipInfo.GetHyperlink = function() return { lines = { { leftText = "Name" }, { leftText = "+7 Agility" } } } end
+AuctionHouseFrame = Frame(true, { ItemBuyFrame = Frame(false), CommoditiesBuyFrame = Frame(false) })
+assert(Slash("") == "all", "open without results: /cd opens All")
+results = {
+    { itemKey = TIGER, totalQuantity = 2, minPrice = 12000 },
+    { itemKey = CLOTH, totalQuantity = 400, minPrice = 150, containsOwnerItem = true },
+    { itemKey = { itemID = 99, itemLevel = 0, itemSuffix = 0 }, totalQuantity = 1, minPrice = 0 },
+}
+ForeverCharacterDataExporterDB.options.rememberTab = true
+ForeverCharacterDataExporterDB.lastTab = "gear"
+assert(Slash("") == "market", "a search on screen beats the last tab")
+assert(Slash("mail") == "mail", "a named tab beats the search")
+Expect(Export({ ns.MarketSections()[1] }), "== AUCTION HOUSE SEARCH ==\n3 results") -- no search seen: no search lines
+AUCTION_HOUSE_FILTER_STRINGS = { [2] = "Usable Only", [8] = "|cff1eff00Uncommon|r", [9] = "|cff0070ddRare|r" }
+AUCTION_HOUSE_DEFAULT_FILTERS = { [2] = false, [8] = true, [9] = true }
+local MACES = {}
+AuctionCategories = { { name = "Armor", filters = {} },
+    { name = "Weapons", filters = {}, subCategories = { { name = "Two-Handed Maces", filters = MACES } } } }
+C_AuctionHouse.SendBrowseQuery({ searchString = "", minLevel = 0, maxLevel = 0, filters = { 9, 8 } })
+Expect(Export({ ns.MarketSections()[1] }), "Search: (any name)\nFilters: (none)\n3 results")
+C_AuctionHouse.SendBrowseQuery({ searchString = "", minLevel = 28, filters = { 8, 9, 2 } })
+Expect(Export({ ns.MarketSections()[1] }), "Filters: level 28 and up, Usable Only\n")
+C_AuctionHouse.SearchForFavorites({})
+Expect(Export({ ns.MarketSections()[1] }), "Search: your favourites\n3 results")
+C_AuctionHouse.SendBrowseQuery({ searchString = "tiger", minLevel = 28, maxLevel = 32, filters = { 8 }, itemClassFilters = MACES })
+text, loading = ns.Compose({ ns.MarketSections()[1] })
+Expect(text, 'Search: "tiger"\nFilters: category Weapons > Two-Handed Maces, level 28 to 32, quality Uncommon\n3 results loaded (more on the server')
+Expect(text, "- Twilight Cape of the Tiger [ilvl 35, requires level 30, Uncommon, item 7436, 2 available, from 1g 20s 0c]\n    +7 Agility\n")
+Expect(text, "- Silk Cloth [Common, item 4306, 400 available, from 0g 1s 50c, includes yours]\n    Crafting Reagent\n")
+Expect(text, "- (loading) [item 99, 1 available]")
+assert(loading == 1, "one result still loading")
+assert(ns.MarketSections()[2] == ns.GearSections()[1], "gear follows the search")
+
+-- Pawn: scores, an upgrade, and an item it is still waiting for
+local pawnItem
+PawnIsReady = function() return true end
+PawnCanItemHaveStats = function() return true end
+PawnGetItemData = function() return pawnItem end
+PawnBigUpgradeThreshold = 100
+PawnIsItemAnUpgrade = function()
+    return { { ScaleName = "cat", PercentUpgrade = 0.214 }, { ScaleName = "new", PercentUpgrade = 100 } }, nil, { bear = true }
+end
+text, loading = ns.Compose({ ns.MarketSections()[1] })
+assert(loading == 2 and not text:find("Pawn:", 1, true), "waiting for Pawn counts as loading")
+pawnItem = { Values = { { "cat", 43.12, 43.12, "|cffff0000Feral (Damage)|r" }, { "bear", 0, 30, "Feral (Tank)" },
+    { "new", 5, 5, "New" }, { "other", 2, 2, "Other" } } }
+text, loading = ns.Compose({ ns.MarketSections()[1] })
+Expect(text, "+7 Agility\n    Pawn: Feral (Damage) 43.1 (+21% upgrade), Feral (Tank) 30.0 (your best), New 5.0 (big upgrade), Other 2.0\n- Silk")
+assert(loading == 1, "only the unnamed item still loading")
+
+AuctionHouseFrame.ItemBuyFrame = Frame(true, { itemKey = TIGER })
+C_AuctionHouse.GetNumItemSearchResults = function() return 1 end
+C_AuctionHouse.HasFullItemSearchResults = function() return true end
+C_AuctionHouse.GetItemSearchResultInfo = function()
+    return { itemLink = "|Hitem:7436::|h[Twilight Cape of the Tiger]|h", quantity = 1, buyoutAmount = 12000, minBid = 9000, timeLeft = 2 }
+end
+text = Export({ ns.MarketSections()[1] })
+Expect(text, "1 listing loaded\n- Twilight Cape of the Tiger x1 [buyout 1g 20s 0c, minimum bid 0g 90s 0c, 2h to 12h left]\n    +7 Agility")
+
+AuctionHouseFrame.ItemBuyFrame = Frame(false)
+AuctionHouseFrame.CommoditiesBuyFrame = Frame(true, { BuyDisplay = { GetItemID = function() return 4306 end } })
+C_AuctionHouse.GetNumCommoditySearchResults = function() return 2 end
+C_AuctionHouse.HasFullCommoditySearchResults = function() return true end
+C_AuctionHouse.GetCommoditySearchResultInfo = function(_, i) return { quantity = i * 20, unitPrice = 100 + i } end
+text = Export({ ns.MarketSections()[1] })
+Expect(text, "2 listings loaded\n- 20 at 0g 1s 1c each\n- 40 at 0g 1s 2c each")
+
+AuctionHouseFrame.IsVisible = function() return false end
+assert(Slash("") == "gear", "closed again: /cd opens the last tab")
+ForeverCharacterDataExporterDB.options.rememberTab = false
+ns.Window = nil
+
 text = Export(ns.AddonSections())
 Expect(text, "3 addons, 1 loaded")
 Expect(text, "- Old Thing 1.0 [interface version]") -- no ADDON_ string: the reason, reworded

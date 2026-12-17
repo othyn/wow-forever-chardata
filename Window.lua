@@ -15,13 +15,14 @@ local COPY_HINT = ("Press %s to copy."):format(ns.Call(IsMacClient) and "Cmd+C" 
 local MODES
 
 -- The sections of every tab ticked on the options page, with one CHARACTER
--- section (the first tab's).
+-- section (the first tab's), and the gear once when Market shares it.
 local function AllSections()
     local all, seen = {}, {}
     for i = 2, #MODES do
         for _, section in ipairs(ns.Option("all_" .. MODES[i].key) and MODES[i].sections() or {}) do
-            if not seen[section[1]] then
-                seen[section[1]] = section[1] == "CHARACTER"
+            local id = section[1] == "CHARACTER" and "CHARACTER" or section
+            if not seen[id] then
+                seen[id] = true
                 all[#all + 1] = section
             end
         end
@@ -72,6 +73,13 @@ MODES = {
         title = "Auction export",
         hint = "Your auctions and bids, as last loaded at the auction house.",
         sections = ns.AuctionSections,
+    },
+    {
+        key = "market",
+        tab = "Market",
+        title = "Auction house search export",
+        hint = "The auction house search or item on screen, with your character and gear.",
+        sections = ns.MarketSections,
     },
     {
         key = "boosts",
@@ -140,7 +148,7 @@ end
 function Window:Build()
     local frame = CreateFrame("Frame", NAME, UIParent, "ButtonFrameTemplate")
     frame:Hide()
-    frame:SetSize(1070, 560) -- wide enough for the row of 13 tabs
+    frame:SetSize(1150, 560) -- wide enough for the row of 14 tabs
     frame:SetPoint("CENTER")
     frame:SetFrameStrata("DIALOG")
     frame:SetToplevel(true)

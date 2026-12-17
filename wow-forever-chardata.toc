@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: |cff66ccffForever|r Character Data Exporter
-## Notes: /chardata or /cd - export your character, gear, recipes, inventory, mail, auctions, buffs, group, quests, reputation, spells and addons as text.
+## Notes: /chardata or /cd - export your character, gear, recipes, inventory, mail, auctions, auction house searches, buffs, group, quests, reputation, spells and addons as text.
 ## Author: Liam
 ## Version: 1.4.0
 ## SavedVariables: ForeverCharacterDataExporterDB
@@ -15,6 +15,7 @@ Recipes.lua
 Inventory.lua
 Mail.lua
 Auctions.lua
+Market.lua
 Boosts.lua
 Group.lua
 Quests.lua
